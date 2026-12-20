@@ -1,0 +1,10 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-grants-account-app
+      author: petrul-ii
+      changes:
+        - sql:
+            sql: |
+              GRANT SELECT, INSERT, UPDATE ON account.account TO account_app;
+              GRANT SELECT, INSERT ON account.ledger_transaction TO account_app;
+              GRANT SELECT, INSERT ON account.ledger_entry TO account_app;

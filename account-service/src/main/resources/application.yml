@@ -1,0 +1,28 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: account-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/account_db
+    username: ${ACCOUNT_DB_APP_USER:account_app}
+    password: ${ACCOUNT_DB_APP_PASSWORD:app_local}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: account
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    default-schema: account
+    user: ${ACCOUNT_DB_MIGRATOR_USER:account_migrator}
+    password: ${ACCOUNT_DB_MIGRATOR_PASSWORD:migrator_local}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics

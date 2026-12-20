@@ -1,0 +1,44 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-tables
+      author: petrul-ii
+      changes:
+        - sql:
+            sql: |
+              create table account(
+                id uuid primary key,
+                owner_id uuid not null,
+                type varchar(16) not null check(type in ('CLIENT', 'SYSTEM')),
+                currency char(3) not null,
+                status varchar(16) not null check(status in ('ACTIVE', 'BLOCKED', 'CLOSED')),
+                balance numeric(19,4) not null default 0,
+                version bigint not null, -- мб для оптимистической блокировки
+                created_at timestamptz not null,
+                constraint chk_account_balance check(type = 'SYSTEM' or balance >= 0)
+              );
+              create table ledger_transaction(
+                id uuid primary key,
+                reference varchar(64) not null unique, 
+                type varchar(32) not null check(type in ('DEPOSIT', 'TRANSFER', 'REVERSAL')),
+                reversal_of uuid references ledger_transaction(id) UNIQUE, -- для отмены транзакции
+                description varchar(255),
+                created_at timestamptz not null
+              );
+              create table ledger_entry(
+                id uuid primary key,
+                transaction_id uuid not null references ledger_transaction(id),
+                account_id uuid not null references account(id),
+                direction varchar(6) not null check(direction in ('DEBIT', 'CREDIT')),
+                amount numeric(19,4) not null check(amount > 0),
+                currency char(3) not null,
+                balance_after numeric(19,4) not null,
+                created_at timestamptz not null
+              );
+  - changeSet:
+      id: 001-create-indexes
+      author: petrul-ii
+      changes:
+        - sql:
+            sql: |
+              create index if not exists idx_ledger_entry_account_id_created_at_id on ledger_entry(account_id, created_at, id);
+              create index if not exists idx_ledger_entry_transaction_id on ledger_entry(transaction_id);
