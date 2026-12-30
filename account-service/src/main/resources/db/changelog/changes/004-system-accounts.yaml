@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-system-account
+      author: petrul-ii
+      changes:
+        - sql:
+            sql: |
+              insert into account(id, owner_id, type, currency, status, balance, version, created_at) values
+              ('00000000-0000-0000-0000-000000000643', '00000000-0000-0000-0000-000000000000', 'SYSTEM', 'RUB', 'ACTIVE', 0, 0, now()),
+              ('00000000-0000-0000-0000-000000000840', '00000000-0000-0000-0000-000000000000', 'SYSTEM', 'USD', 'ACTIVE', 0, 0, now()),
+              ('00000000-0000-0000-0000-000000000978', '00000000-0000-0000-0000-000000000000', 'SYSTEM', 'EUR', 'ACTIVE', 0, 0, now());

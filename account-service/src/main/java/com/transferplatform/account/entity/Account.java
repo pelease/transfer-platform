@@ -61,19 +61,23 @@ public class Account {
     private Instant createdAt;
 
     public void debit(BigDecimal amount) {
-        if (checkStatus() && checkAmount(amount)) {
-            BigDecimal newBalance = balance.subtract(amount);
-            if (newBalance.signum() < 0 && type == AccountType.CLIENT) {
-                throw new BusinessException(ErrorCode.INSUFFICIENT_FUNDS, "Недостаточно средств");
-            }
-            balance = newBalance;
-        }
+        checkStatus();
+        decrease(amount);
     }
 
     public void credit(BigDecimal amount) {
-        if (checkStatus() && checkAmount(amount)) {
-            balance = balance.add(amount);
-        }
+        checkStatus();
+        increase(amount);
+    }
+
+    public void debitForReversal(BigDecimal amount) {
+        checkNotClosed();
+        decrease(amount);
+    }
+
+    public void creditForReversal(BigDecimal amount) {
+        checkNotClosed();
+        increase(amount);
     }
 
     public void block() {
@@ -103,17 +107,35 @@ public class Account {
         return new Account(ownerId, currency, now);
     }
 
-    private boolean checkStatus() {
-        if (AccountStatus.ACTIVE != status) {
-            throw new BusinessException(ErrorCode.ACCOUNT_NOT_ACTIVE, "Счет не активный");
+    private void decrease(BigDecimal amount) {
+        checkAmount(amount);
+        BigDecimal newBalance = balance.subtract(amount);
+        if (newBalance.signum() < 0 && type == AccountType.CLIENT) {
+            throw new BusinessException(ErrorCode.INSUFFICIENT_FUNDS, "Недостаточно средств");
         }
-        return true;
+        balance = newBalance;
     }
 
-    private boolean checkAmount(BigDecimal amount) {
+    private void increase(BigDecimal amount) {
+        checkAmount(amount);
+        balance = balance.add(amount);
+    }
+
+    private void checkStatus() {
+        if (status != AccountStatus.ACTIVE) {
+            throw new BusinessException(ErrorCode.ACCOUNT_NOT_ACTIVE, "Счет не активный");
+        }
+    }
+
+    private void checkNotClosed() {
+        if (status == AccountStatus.CLOSED) {
+            throw new BusinessException(ErrorCode.ACCOUNT_NOT_ACTIVE, "Счет закрыт");
+        }
+    }
+
+    private void checkAmount(BigDecimal amount) {
         if (amount == null || amount.signum() <= 0) {
             throw new BusinessException(ErrorCode.INVALID_AMOUNT, "Некорректная сумма");
         }
-        return true;
     }
 }

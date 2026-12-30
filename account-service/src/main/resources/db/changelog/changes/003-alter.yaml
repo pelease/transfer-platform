@@ -1,0 +1,8 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-alter-table
+      author: petrul-ii
+      changes:
+        - sql:
+            sql: |
+              alter table ledger_transaction alter column reference type varchar(128);

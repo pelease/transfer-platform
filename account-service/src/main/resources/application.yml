@@ -21,6 +21,13 @@ spring:
     user: ${ACCOUNT_DB_MIGRATOR_USER:account_migrator}
     password: ${ACCOUNT_DB_MIGRATOR_PASSWORD:migrator_local}
 
+system-accounts:
+  external-deposits:
+    RUB: 00000000-0000-0000-0000-000000000643
+    USD: 00000000-0000-0000-0000-000000000840
+    EUR: 00000000-0000-0000-0000-000000000978
+
+
 management:
   endpoints:
     web:

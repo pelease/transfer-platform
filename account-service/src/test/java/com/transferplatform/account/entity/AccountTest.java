@@ -122,6 +122,39 @@ public class AccountTest {
         assertError(account::close, ErrorCode.ACCOUNT_HAS_BALANCE);
     }
 
+    @Test
+    public void debitForReversal_blockedAccount_isAllowed() {
+        Account account = createClientAccount("100.00");
+        account.block();
+        account.debitForReversal(new BigDecimal("70"));
+        assertThat(account.getBalance()).isEqualByComparingTo("30");
+        assertEquals(AccountStatus.BLOCKED, account.getStatus());
+    }
+
+    @Test
+    public void creditForReversal_blockedAccount_isAllowed() {
+        Account account = createClientAccount("100.00");
+        account.block();
+        account.creditForReversal(new BigDecimal("70"));
+        assertThat(account.getBalance()).isEqualByComparingTo("170");
+        assertEquals(AccountStatus.BLOCKED, account.getStatus());
+    }
+
+    @Test
+    public void reversal_closedAccount_isRejected() {
+        Account account = createClientAccount("0.00");
+        account.close();
+        assertError(() -> account.debitForReversal(new BigDecimal("70")), ErrorCode.ACCOUNT_NOT_ACTIVE);
+        assertError(() -> account.creditForReversal(new BigDecimal("70")), ErrorCode.ACCOUNT_NOT_ACTIVE);
+    }
+
+    @Test
+    public void debitForReversal_moreThanBalance_isRejected() {
+        Account account = createClientAccount("100.00");
+        assertError(() -> account.debitForReversal(new BigDecimal("100.01")), ErrorCode.INSUFFICIENT_FUNDS);
+        assertThat(account.getBalance()).isEqualByComparingTo("100");
+    }
+
     static void assertError(ThrowableAssert.ThrowingCallable action, ErrorCode errorCode) {
         assertThatThrownBy(action).isInstanceOfSatisfying(BusinessException.class,
                 e -> assertThat(e.getErrorCode()).isEqualTo(errorCode)

@@ -71,12 +71,20 @@ public class LedgerTransaction {
     }
 
     public void debit(Account account, BigDecimal amount) {
-        account.debit(amount);
+        if (type == LedgerTransactionType.REVERSAL) {
+            account.debitForReversal(amount);
+        } else {
+            account.debit(amount);
+        }
         entries.add(LedgerEntry.of(this, account, LedgerEntryDirection.DEBIT, amount));
     }
 
     public void credit(Account account, BigDecimal amount) {
-        account.credit(amount);
+        if (type == LedgerTransactionType.REVERSAL) {
+            account.creditForReversal(amount);
+        } else {
+            account.credit(amount);
+        }
         entries.add(LedgerEntry.of(this, account, LedgerEntryDirection.CREDIT, amount));
     }
 }
