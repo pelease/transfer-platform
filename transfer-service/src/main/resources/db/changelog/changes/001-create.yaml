@@ -1,0 +1,36 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-tables
+      author: petrul-ii
+      changes:
+        - sql:
+            sql: |
+              create table transfer(
+                id uuid primary key,
+                user_id uuid not null,
+                idempotency_key varchar(64) not null,
+                from_account_id uuid not null,
+                to_account_id uuid not null,
+                amount numeric(19,4) not null check(amount > 0),
+                currency char(3) not null,
+                description varchar(255),
+                status varchar(16) not null check(status in ('CREATED', 'FUNDS_HELD', 'COMPENSATING', 'COMPLETED', 'REJECTED')),
+                failure_code varchar(64),
+                hold_transaction_id uuid,
+                attempts integer not null default 0,
+                next_attempt_at timestamptz not null,
+                version bigint not null,
+                created_at timestamptz not null,
+                updated_at timestamptz not null,
+                constraint uq_transfer_user_id_idempotency_key unique(user_id, idempotency_key),
+                constraint chk_transfer_accounts check(from_account_id <> to_account_id),
+                constraint chk_transfer_failure_code check(status <> 'REJECTED' or failure_code is not null)
+              );
+  - changeSet:
+      id: 001-create-indexes
+      author: petrul-ii
+      changes:
+        - sql:
+            sql: |
+              create index idx_transfer_unfinished_next_attempt_at on transfer(next_attempt_at)
+                where status in ('CREATED', 'FUNDS_HELD', 'COMPENSATING');

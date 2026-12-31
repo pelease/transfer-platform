@@ -1,0 +1,8 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-grants-transfer-app
+      author: petrul-ii
+      changes:
+        - sql:
+            sql: |
+              GRANT SELECT, INSERT, UPDATE ON transfer.transfer TO transfer_app;

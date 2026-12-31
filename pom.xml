@@ -19,7 +19,8 @@
 
     <modules>
         <module>account-service</module>
-        <!-- next: api-gateway, transfer-service, antifraud-service, fx-service, notification-service -->
+        <module>transfer-service</module>
+        <!-- next: api-gateway, antifraud-service, fx-service, notification-service -->
     </modules>
 
     <properties>

@@ -1,0 +1,28 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: transfer-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/transfer_db
+    username: ${TRANSFER_DB_APP_USER:transfer_app}
+    password: ${TRANSFER_DB_APP_PASSWORD:app_local}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: transfer
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    default-schema: transfer
+    user: ${TRANSFER_DB_MIGRATOR_USER:transfer_migrator}
+    password: ${TRANSFER_DB_MIGRATOR_PASSWORD:migrator_local}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics

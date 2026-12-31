@@ -5,6 +5,7 @@
 | Сервис | Документ |
 |---|---|
 | account-service | [services/account-service.md](services/account-service.md) |
+| transfer-service | [services/transfer-service.md](services/transfer-service.md) |
 
 ## 1. Цель
 
